@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdaLib — Portal da Biblioteca</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            margin: 0;
+            padding: 2rem;
+        }
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            display: grid;
+            gap: 2rem;
+        }
+        section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+        h1, h2 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            font-size: 0.9rem;
+        }
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1.7rem;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 500;
+        }
+        button {
+            background-color: #0d9488;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0f766e;
+        }
+        .alerta {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .alerta.sucesso {
+            display: block;
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .alerta.erro {
+            display: block;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.25rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #f8fafc;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #475569;
+        }
+        .painel-resultado {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            background-color: #ecfdf5;
+            border: 1px solid #6ee7b7;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>AdaLib — Portal da Biblioteca</h1>
+        <p>Cadastre exemplares no acervo e simule multas por atraso na devolução.</p>
+    </header>
+
+    <!-- Seção 1: Cadastro e Tabela do Acervo -->
+    <section aria-labelledby="titulo-acervo">
+        <h2 id="titulo-acervo">Acervo de Livros</h2>
+        <form id="form-livro" novalidate>
+            <div class="form-grid">
+                <div>
+                    <label for="isbn-livro">ISBN</label>
+                    <input type="text" id="isbn-livro" name="isbn" placeholder="Ex.: 978-85-333-0227-3">
+                </div>
+                <div>
+                    <label for="titulo-livro">Título</label>
+                    <input type="text" id="titulo-livro" name="titulo" placeholder="Ex.: Código Limpo">
+                </div>
+                <div>
+                    <label for="autor-livro">Autor</label>
+                    <input type="text" id="autor-livro" name="autor" placeholder="Ex.: Robert C. Martin">
+                </div>
+                <div>
+                    <label for="categoria-livro">Categoria</label>
+                    <select id="categoria-livro" name="categoria">
+                        <option value="COMUM">Comum (R$ 2,00/dia)</option>
+                        <option value="TECNICO">Técnico (R$ 4,00/dia)</option>
+                        <option value="RARO">Raro (R$ 10,00/dia)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" id="btn-cadastrar-livro">Cadastrar no Acervo</button>
+        </form>
+
+        <div id="alerta-acervo" class="alerta" role="alert" aria-live="polite"></div>
+
+        <table id="tabela-acervo" aria-label="Livros cadastrados no acervo">
+            <thead>
+            <tr>
+                <th>ISBN</th>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Categoria</th>
+            </tr>
+            </thead>
+            <tbody id="corpo-tabela-acervo">
+            <tr>
+                <td>ISBN-001</td>
+                <td>Clean Code</td>
+                <td>Robert C. Martin</td>
+                <td>TECNICO</td>
+            </tr>
+            <tr>
+                <td>ISBN-002</td>
+                <td>Dom Casmurro</td>
+                <td>Machado de Assis</td>
+                <td>COMUM</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Seção 2: Simulador de Multa por Atraso -->
+    <section aria-labelledby="titulo-simulador">
+        <h2 id="titulo-simulador">Simulador de Multa por Atraso</h2>
+        <form id="form-simulador" novalidate>
+            <div class="form-grid">
+                <div>
+                    <label for="simulador-dias">Dias de Atraso</label>
+                    <input type="number" id="simulador-dias" name="dias" value="0" min="0">
+                </div>
+                <div>
+                    <label for="simulador-categoria">Categoria do Livro</label>
+                    <select id="simulador-categoria" name="categoria">
+                        <option value="COMUM">Comum (R$ 2,00/dia)</option>
+                        <option value="TECNICO">Técnico (R$ 4,00/dia)</option>
+                        <option value="RARO">Raro (R$ 10,00/dia)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="simulador-valor-livro">Valor de Reposição (R$)</label>
+                    <input type="number" id="simulador-valor-livro" name="valorReposicao" value="100.00" step="0.01">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="simulador-estudante" name="estudante">
+                    <label for="simulador-estudante">Leitor Estudante (50% off, exceto Raro)</label>
+                </div>
+            </div>
+            <button type="submit" id="btn-simular-multa">Simular Multa</button>
+        </form>
+
+        <div id="alerta-simulador" class="alerta" role="alert" aria-live="polite"></div>
+
+        <div id="resultado-multa" class="painel-resultado" aria-live="polite">
+            <strong>Multa Estimada:</strong> <span id="valor-multa-calculado">R$ 0.00</span>
+        </div>
+    </section>
+</main>
+
+<script>
+    const formLivro = document.getElementById('form-livro');
+    const alertaAcervo = document.getElementById('alerta-acervo');
+    const corpoTabela = document.getElementById('corpo-tabela-acervo');
+
+    formLivro.addEventListener('submit', function (event) {
+        event.preventDefault();
+        alertaAcervo.className = 'alerta';
+        alertaAcervo.textContent = '';
+
+        const isbn = document.getElementById('isbn-livro').value.trim().toUpperCase();
+        const titulo = document.getElementById('titulo-livro').value.trim();
+        const autor = document.getElementById('autor-livro').value.trim();
+        const categoria = document.getElementById('categoria-livro').value;
+
+        setTimeout(() => {
+            if (!isbn || !titulo || !autor) {
+                alertaAcervo.className = 'alerta erro';
+                alertaAcervo.textContent = 'Preencha ISBN, título e autor para cadastrar o livro.';
+                return;
+            }
+
+            const novaLinha = document.createElement('tr');
+            novaLinha.innerHTML = `<td>${isbn}</td><td>${titulo}</td><td>${autor}</td><td>${categoria}</td>`;
+            corpoTabela.appendChild(novaLinha);
+
+            alertaAcervo.className = 'alerta sucesso';
+            alertaAcervo.textContent = `Livro "${titulo}" (${isbn}) cadastrado com sucesso!`;
+            formLivro.reset();
+        }, 200);
+    });
+
+    const formSimulador = document.getElementById('form-simulador');
+    const alertaSimulador = document.getElementById('alerta-simulador');
+    const painelResultado = document.getElementById('resultado-multa');
+    const spanValorMulta = document.getElementById('valor-multa-calculado');
+
+    formSimulador.addEventListener('submit', function (event) {
+        event.preventDefault();
+        alertaSimulador.className = 'alerta';
+        alertaSimulador.textContent = '';
+        painelResultado.style.display = 'none';
+
+        const dias = parseInt(document.getElementById('simulador-dias').value, 10);
+        const categoria = document.getElementById('simulador-categoria').value;
+        const valorReposicao = parseFloat(document.getElementById('simulador-valor-livro').value);
+        const estudante = document.getElementById('simulador-estudante').checked;
+
+        setTimeout(() => {
+            if (isNaN(dias) || dias < 0) {
+                alertaSimulador.className = 'alerta erro';
+                alertaSimulador.textContent = 'Os dias de atraso não podem ser negativos.';
+                return;
+            }
+            if (isNaN(valorReposicao) || valorReposicao <= 0) {
+                alertaSimulador.className = 'alerta erro';
+                alertaSimulador.textContent = 'O valor de reposição deve ser maior que zero.';
+                return;
+            }
+
+            let multa = 0.0;
+            if (dias > 2) {
+                const tarifas = { COMUM: 2.0, TECNICO: 4.0, RARO: 10.0 };
+                multa = dias * tarifas[categoria];
+                if (estudante && categoria !== 'RARO') {
+                    multa *= 0.5;
+                }
+                multa = Math.min(multa, valorReposicao);
+            }
+
+            spanValorMulta.textContent = `R$ ${multa.toFixed(2)}`;
+            painelResultado.style.display = 'block';
+        }, 200);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+.DS_Store
+# Configurações locais do VS Code
+.vscode/settings.json

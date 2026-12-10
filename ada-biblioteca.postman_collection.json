@@ -1,0 +1,436 @@
+{
+  "info": {
+    "_postman_id": "a7d1e8c4-3b92-4f5a-9c12-adalib000001",
+    "name": "AdaLib — API Biblioteca (Starter & Gabarito)",
+    "description": "Coleção Postman para testar manualmente todos os endpoints da API AdaLib (Java 17 + Spring Boot 3.4), incluindo cenários de sucesso, erros (400/404/422) e requisições prontas para reproduzir os 3 bugs propositais do projeto Starter + o stub TDD.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "isbn",
+      "value": "ISBN-001",
+      "type": "string"
+    },
+    {
+      "key": "emprestimoId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Livros (Acervo)",
+      "item": [
+        {
+          "name": "POST Cadastrar Livro Válido (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-001\",\n  \"titulo\": \"Clean Code\",\n  \"autor\": \"Robert C. Martin\",\n  \"categoria\": \"TECNICO\",\n  \"valorReposicao\": 120.0,\n  \"copiasDisponiveis\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            },
+            "description": "Cadastra um livro técnico com 5 cópias disponíveis. Esperado: 201 Created + Header Location: /api/livros/ISBN-001."
+          }
+        },
+        {
+          "name": "POST Cadastrar Livro Sem Cópias (Para testar empréstimo 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-SEM-COPIA\",\n  \"titulo\": \"O Senhor dos Anéis — Edição Rara\",\n  \"autor\": \"J.R.R. Tolkien\",\n  \"categoria\": \"RARO\",\n  \"valorReposicao\": 350.0,\n  \"copiasDisponiveis\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            },
+            "description": "Cadastra livro válido com 0 cópias disponíveis (0 é permitido no cadastro; o bloqueio ocorre ao tentar emprestar)."
+          }
+        },
+        {
+          "name": "GET Listar Todos os Livros (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Buscar Livro por ISBN (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/livros/{{isbn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros",
+                "{{isbn}}"
+              ]
+            },
+            "description": "Use esta rota antes e depois do empréstimo e da devolução para conferir o campo 'copiasDisponiveis'!"
+          }
+        },
+        {
+          "name": "GET Buscar Livro Inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/livros/ISBN-INEXISTENTE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros",
+                "ISBN-INEXISTENTE"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Livro com ISBN Duplicado (422 Unprocessable Entity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-001\",\n  \"titulo\": \"Clean Code Duplicado\",\n  \"autor\": \"Robert C. Martin\",\n  \"categoria\": \"TECNICO\",\n  \"valorReposicao\": 120.0,\n  \"copiasDisponiveis\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Livro com Valor de Reposição Inválido (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-VALOR-ZERO\",\n  \"titulo\": \"Livro Inválido\",\n  \"autor\": \"Autor Teste\",\n  \"categoria\": \"COMUM\",\n  \"valorReposicao\": 0.0,\n  \"copiasDisponiveis\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Empréstimos e Devoluções",
+      "item": [
+        {
+          "name": "POST Realizar Empréstimo (201 Created — salva {{emprestimoId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const json = pm.response.json();",
+                  "    if (json && json.id) {",
+                  "        pm.collectionVariables.set('emprestimoId', String(json.id));",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-001\",\n  \"emailLeitor\": \"aluno@ada.com\",\n  \"diasPrazo\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos"
+              ]
+            },
+            "description": "Realiza empréstimo de 7 dias para aluno@ada.com, decrementa 1 cópia de ISBN-001 e salva automaticamente o ID retornado na variável {{emprestimoId}}."
+          }
+        },
+        {
+          "name": "GET Consultar Empréstimo por ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos/{{emprestimoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos",
+                "{{emprestimoId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Consultar Empréstimo Inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos",
+                "9999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Empréstimo sem Cópias Disponíveis (422 Unprocessable Entity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-SEM-COPIA\",\n  \"emailLeitor\": \"aluno@ada.com\",\n  \"diasPrazo\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Empréstimo com E-mail Inválido (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-001\",\n  \"emailLeitor\": \"email-sem-arroba\",\n  \"diasPrazo\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH Registrar Devolução com Atraso (200 OK no Gabarito / 500 Stub TDD no Starter)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataDevolucao\": \"2026-12-15\",\n  \"leitorEstudante\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos/{{emprestimoId}}/devolver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolver"
+              ]
+            },
+            "description": "No projeto Starter: antes de implementar CalculadoraMultaAtrasoService (TDD), retorna 500 (UnsupportedOperationException). Depois de implementar o TDD, retorna 200 OK com a multa calculada — mas confira o Bug #2 consultando GET /api/livros/ISBN-001 em seguida! Se chamar uma segunda vez para o mesmo ID, retorna 422 (já devolvido)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Caça aos Bugs do Starter (Testes Propositais)",
+      "description": "Requisições diretas para demonstrar e reproduzir os 3 bugs ocultos no pacote ada-biblioteca-starter.zip.",
+      "item": [
+        {
+          "name": "[BUG #3] POST Livro com Cópias Negativas (Starter dá 201 ❌ | Corrigido dá 400 ✅)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-BUG-NEGATIVO\",\n  \"titulo\": \"Livro com Estoque Negativo\",\n  \"autor\": \"Bug Hunter\",\n  \"categoria\": \"COMUM\",\n  \"valorReposicao\": 60.0,\n  \"copiasDisponiveis\": -3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros"
+              ]
+            },
+            "description": "BUG #3 (LivroService.validarLivro): No Starter, falta a validação 'copiasDisponiveis < 0', então esta requisição devolve 201 Created gravando -3 cópias no banco! Depois de corrigir, deve devolver 400 Bad Request."
+          }
+        },
+        {
+          "name": "[BUG #1] POST Testar Limite de 3 Empréstimos Ativos (Clique 4x — Starter permite o 4º ❌ | Corrigido dá 422 ✅)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"ISBN-001\",\n  \"emailLeitor\": \"limite@ada.com\",\n  \"diasPrazo\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emprestimos"
+              ]
+            },
+            "description": "Pré-requisito: cadastre ISBN-001 com 5 cópias. Clique em Send 4 vezes seguidas com o mesmo e-mail 'limite@ada.com'.\n- BUG #1 (EmprestimoService.realizarEmprestimo): No Starter, a condição está '> 3' em vez de '>= 3', então o 4º empréstimo passa com 201 Created (só bloqueando no 5º)!\n- Corrigido: o 4º empréstimo já deve retornar 422 Unprocessable Entity."
+          }
+        },
+        {
+          "name": "[BUG #2] GET Conferir Estoque Após Devolução (Starter NÃO restaura +1 cópia ❌ | Corrigido restaura ✅)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/livros/{{isbn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livros",
+                "{{isbn}}"
+              ]
+            },
+            "description": "BUG #2 (EmprestimoService.registrarDevolucao): Após implementar CalculadoraMultaAtrasoService e chamar PATCH /api/emprestimos/{{emprestimoId}}/devolver, consulte este GET.\n- No Starter: 'copiasDisponiveis' continua reduzido porque falta chamar livro.incrementarCopia() + livroRepository.save(livro).\n- No Corrigido: 'copiasDisponiveis' volta ao valor original!"
+          }
+        }
+      ]
+    }
+  ]
+}
